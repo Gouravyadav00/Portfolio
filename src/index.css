@@ -1,0 +1,342 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+/* Stop fixed navbar from clipping the top of nav-targeted sections */
+section[id] {
+  scroll-margin-top: 90px;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at top, #1a0405 0%, #0A0203 55%, #050102 100%);
+  color: #f5f5f5;
+  font-family: 'Inter', system-ui, sans-serif;
+  overflow-x: hidden;
+  cursor: none; /* native cursor hidden — replaced by CustomCursor */
+}
+
+/* Hide native cursor on every interactive element so the custom one stays consistent */
+a, button, input, textarea, [role="button"] {
+  cursor: none;
+}
+
+/* Selection */
+::selection {
+  background: rgba(226, 35, 26, 0.55);
+  color: #fff;
+}
+
+/* Scrollbar — slim and red-tinted */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0A0203;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #A60E04, #E2231A);
+  border-radius: 6px;
+}
+
+/* Section base */
+section {
+  position: relative;
+  padding: 6rem 1.5rem;
+  z-index: 1;
+}
+
+@media (min-width: 768px) {
+  section {
+    padding: 8rem 4rem;
+  }
+}
+
+/* Subtle web grid background overlay used on dark sections */
+.web-overlay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23E2231A' stroke-opacity='0.05' stroke-width='1'%3E%3Cpath d='M80 0 L80 160 M0 80 L160 80 M0 0 L160 160 M0 160 L160 0'/%3E%3Ccircle cx='80' cy='80' r='24'/%3E%3Ccircle cx='80' cy='80' r='48'/%3E%3Ccircle cx='80' cy='80' r='72'/%3E%3C/g%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Reusable text-glow */
+.text-glow-red {
+  text-shadow: 0 0 12px rgba(226, 35, 26, 0.55), 0 0 28px rgba(226, 35, 26, 0.3);
+}
+
+/* Heading typography */
+.heading-display {
+  font-family: 'Bebas Neue', system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  line-height: 0.95;
+}
+
+/* Reference-matched hero typography */
+.font-oswald   { font-family: 'Oswald', sans-serif; }
+.font-marker   { font-family: 'Permanent Marker', cursive; }
+
+/* Outline-only text (used on the second word of the hero title) */
+.text-stroke {
+  -webkit-text-stroke: 2px #ffffff;
+  color: transparent;
+}
+.text-stroke-red {
+  -webkit-text-stroke: 2px #ff003c;
+  color: transparent;
+}
+
+/* Stripe red rule */
+.red-rule {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #E2231A 20%, #FF3B2F 50%, #E2231A 80%, transparent);
+  border: 0;
+}
+
+/* 3D card tilt container — transform is driven by framer-motion springs (don't fight it with a CSS transition). */
+.tilt-card {
+  transform-style: preserve-3d;
+  transition: box-shadow 220ms;
+}
+.tilt-card:hover {
+  box-shadow: 0 30px 80px -20px rgba(226, 35, 26, 0.45);
+}
+
+
+/* Marquee */
+.marquee {
+  display: flex;
+  gap: 4rem;
+  width: max-content;
+  animation: marquee-scroll 40s linear infinite;
+}
+@keyframes marquee-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* Spotlight reveal helpers used by Hero — frameless cinematic stage. */
+.hero-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  max-width: 580px;
+  overflow: hidden;
+  isolation: isolate;
+  /* No border, no rounded corners, no chunky box-shadow — image floats in the page. */
+  filter: drop-shadow(0 40px 60px rgba(0, 0, 0, 0.55));
+}
+
+.hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* The flashlight cone glow that follows the cursor over the hero */
+.flashlight-cone {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0.85;
+  transition: opacity 280ms ease;
+  z-index: 4;
+}
+
+/* Floating dust mote helper */
+.dust-mote {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #ff3b2f 0%, rgba(255,59,47,0.6) 40%, transparent 70%);
+  filter: blur(0.5px);
+}
+
+/* ── Cinematic cape / hair sway ─────────────────────────────────────────────
+   Used on the transformed-identity overlay (Krrish jacket + long hair).
+   Gentle skew + translate over 5.5s so the figure breathes — anchored at
+   the bottom so the lower body stays rooted while the upper half drifts. */
+.cape-sway {
+  transform-origin: 50% 100%;
+  animation: cape-sway 5.5s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes cape-sway {
+  0%, 100% { transform: skewX(0deg)    translateX(0)    translateY(0); }
+  20%      { transform: skewX(0.8deg)  translateX(2px)  translateY(-1px); }
+  50%      { transform: skewX(0deg)    translateX(0)    translateY(0); }
+  75%      { transform: skewX(-1.0deg) translateX(-3px) translateY(-1px); }
+}
+
+/* ── Mission mode (Konami easter egg) ─────────────────────────────────────
+   Activates via [data-mission-mode="on"] on <html>. Pumps the red, layers
+   scanlines and a vignette over everything to read as "operator HUD".
+   Navbar stays visible in Mission Mode — the HUD top banner sits below it
+   so Resume / Sound / Logo remain reachable. */
+
+html[data-mission-mode="on"] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 70;
+  background:
+    radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.7) 100%),
+    repeating-linear-gradient(0deg, rgba(255,0,60,0.03) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply;
+}
+html[data-mission-mode="on"] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 71;
+  border: 2px solid rgba(255, 0, 60, 0.6);
+  box-shadow: inset 0 0 60px rgba(255, 0, 60, 0.45);
+  animation: mission-flicker 4s ease-in-out infinite;
+}
+@keyframes mission-flicker {
+  0%, 100% { opacity: 0.92; }
+  47%      { opacity: 1; }
+  49%      { opacity: 0.65; }
+  50%      { opacity: 1; }
+  85%      { opacity: 0.85; }
+}
+
+/* Mission mode toast slide-in */
+@keyframes mission-toast-in {
+  0%   { transform: translate(-50%, -16px); opacity: 0; }
+  100% { transform: translate(-50%, 0);     opacity: 1; }
+}
+
+/* Boot flash pulse */
+@keyframes kr-flash-pulse {
+  0%   { opacity: 0;   }
+  30%  { opacity: 1;   }
+  100% { opacity: 0;   }
+}
+
+/* Boot intro — sweep ring rotates a full revolution while the shards assemble */
+@keyframes kr-boot-scan {
+  from { transform: rotate(0deg);   }
+  to   { transform: rotate(360deg); }
+}
+
+/* Boot intro — shockwave ring expands outward at the moment of lock */
+@keyframes kr-boot-shock {
+  0%   { transform: scale(0.85); opacity: 0.9; border-width: 3px; }
+  60%  { opacity: 0.6; }
+  100% { transform: scale(1.55); opacity: 0;   border-width: 1px; }
+}
+
+/* Targeting reticle in Mission Mode */
+@keyframes reticle-spin {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* Mask-wipe fade — peaks at mid-flight then fades out */
+@keyframes mask-wipe-fade {
+  0%   { opacity: 0;   }
+  20%  { opacity: 1;   }
+  60%  { opacity: 0.9; }
+  100% { opacity: 0;   }
+}
+
+/* Mission Mode reticle pulse */
+@keyframes mission-reticle-pulse {
+  0%, 100% { opacity: 0.85; }
+  50%      { opacity: 0.45; }
+}
+
+/* Konami hint key glow — staggered per-key pulse */
+@keyframes konami-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 rgba(226, 35, 26, 0);
+    color: rgba(255, 0, 60, 0.85);
+  }
+  50% {
+    box-shadow: 0 0 10px rgba(226, 35, 26, 0.7);
+    color: #ffffff;
+  }
+}
+
+/* Touch / hover device gating — used to swap between the Konami hint
+   (desktop, hover-capable) and the floating MissionModeToggle (touch). */
+.touch-only { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .desktop-only { display: none !important; }
+  .touch-only   { display: inline-flex; }
+}
+
+/* ── Wind streaks ──────────────────────────────────────────────────────────
+   Thin diagonal lines drift across the stage — reads as wind blowing
+   through the hair / against the jacket. Sits below the cursor spotlight
+   layer so the spotlight still pops cleanly. */
+.wind-streaks {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+  mix-blend-mode: screen;
+  opacity: 0.7;
+}
+.wind-streaks span {
+  position: absolute;
+  left: -60%;
+  width: 70%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 220, 220, 0.35) 35%,
+    rgba(255, 90, 90, 0.6)   55%,
+    transparent 100%
+  );
+  filter: blur(0.6px);
+  transform: skewY(-3deg);
+  animation-name: wind-drift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.wind-streaks span:nth-child(1) { top: 14%; animation-duration: 3.6s; animation-delay: 0s;   }
+.wind-streaks span:nth-child(2) { top: 28%; animation-duration: 4.4s; animation-delay: 1.2s; }
+.wind-streaks span:nth-child(3) { top: 41%; animation-duration: 5.2s; animation-delay: 0.6s; }
+.wind-streaks span:nth-child(4) { top: 57%; animation-duration: 4.0s; animation-delay: 2.0s; }
+.wind-streaks span:nth-child(5) { top: 72%; animation-duration: 4.8s; animation-delay: 0.3s; height: 2px; }
+.wind-streaks span:nth-child(6) { top: 86%; animation-duration: 6.0s; animation-delay: 1.8s; }
+@keyframes wind-drift {
+  0%   { transform: translateX(0)    skewY(-3deg); opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 0.9; }
+  100% { transform: translateX(260%) skewY(-3deg); opacity: 0; }
+}
